@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trailcard 示例：8 种山野名片</title>
+<link rel="stylesheet" href="fx.css">
+<style>
+  body { margin: 0; background: #0B0F0D; color: #ECF3EE; font: 14px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { padding: 24px 28px 8px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  h1 { font-size: 20px; margin: 0 12px 0 0; }
+  label { opacity: .8; }
+  select, button { background: #17201B; color: #ECF3EE; border: 1px solid #2A3830; border-radius: 8px; padding: 6px 10px; font: inherit; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 36px 28px; padding: 24px 28px 48px; }
+  .cell p { margin: 12px 0 0; text-align: center; opacity: .75; }
+  .cell a { color: #C8F560; margin-left: 8px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trailcard</h1>
+  <label>数据 <select id="mode"><option value="full">有记录的用户</option><option value="zero">新用户</option></select></label>
+  <label>卡面 <select id="lv"><option value="2">Lv.2 深林</option><option value="5">Lv.5 磨砂银</option><option value="7" selected>Lv.7 钛蓝</option><option value="9">Lv.9 鎏金</option></select></label>
+  <label><input type="checkbox" id="fx" checked> 闪光动效</label>
+</header>
+<div class="grid" id="grid"></div>
+
+<script src="../dist/trailcard.js"></script>
+<script src="placeholders.js"></script>
+<script src="sample-data.js"></script>
+<script>
+var grid = document.getElementById('grid');
+
+// 浏览器加载图片：失败的图不放进 imgs，画的时候自动跳过
+function loadImages(map) {
+  var keys = Object.keys(map);
+  return Promise.all(keys.map(function (k) {
+    return new Promise(function (ok) {
+      var im = new Image();
+      im.onload = function () { ok([k, im]); };
+      im.onerror = function () { ok([k, null]); };
+      im.src = map[k];
+    });
+  })).then(function (list) {
+    var imgs = {};
+    list.forEach(function (p) { if (p[1]) imgs[p[0]] = p[1]; });
+    return imgs;
+  });
+}
+
+function canvasFor(style, d, imgs) {
+  var sz = Trailcard.size(style), s = Trailcard.SCALE, cv = document.createElement('canvas');
+  cv.width = Math.round(sz.w * s); cv.height = Math.round(sz.h * s);
+  Trailcard.draw(cv.getContext('2d'), style, d, imgs, s);
+  return cv;
+}
+
+function render() {
+  var d = Trailcard.build(sampleInput(document.getElementById('mode').value, +document.getElementById('lv').value));
+  document.body.classList.toggle('fx', document.getElementById('fx').checked);
+  loadImages(Trailcard.sources(d)).then(function (imgs) {
+    grid.innerHTML = '';
+    Trailcard.STYLES.forEach(function (st) {
+      var cell = document.createElement('div'); cell.className = 'cell';
+      var pv = document.createElement('div'); pv.className = 'pv pv-' + st.k;
+      var tilt = document.createElement('div'); tilt.className = 'pv-tilt';
+      if (st.k === 'flash') {
+        // 名片闪卡：底图 + 单独一张小卡（视差浮动）
+        tilt.appendChild(canvasFor('flashBg', d, imgs));
+        var box = document.createElement('div'); box.className = 'pv-cardbox';
+        box.innerHTML = '<div class="pv-cardfloat"><div class="pv-card"><div class="pv-cardholo"></div></div></div>';
+        box.querySelector('.pv-card').prepend(canvasFor('flashCard', d, imgs));
+        tilt.appendChild(box);
+      } else {
+        tilt.appendChild(canvasFor(st.k, d, imgs));
+      }
+      tilt.insertAdjacentHTML('beforeend', '<div class="pv-fx"><div class="pv-holo"></div><div class="pv-glint"></div><div class="pv-glare"></div></div>');
+      pv.appendChild(tilt);
+      cell.appendChild(pv);
+      var full = canvasFor(st.k, d, imgs);   // 下载用：合成好的静态大图 1080×1440
+      var p = document.createElement('p');
+      p.innerHTML = st.n + '<a download="' + st.k + '.png" href="' + full.toDataURL('image/png') + '">下载</a>';
+      cell.appendChild(p);
+      grid.appendChild(cell);
+      bindTilt(pv);
+    });
+  });
+}
+
+// 鼠标 / 手指倾斜，和小程序 adapters/tilt.wxs 同一套参数
+function bindTilt(pv) {
+  var t = pv.querySelector('.pv-tilt'), h = pv.querySelector('.pv-holo'), g = pv.querySelector('.pv-glare'), c = pv.querySelector('.pv-card');
+  function apply(px, py, live, trans) {
+    [t, h, g, c].forEach(function (n) { if (n) n.style.transition = trans; });
+    t.style.transform = 'perspective(1200px) rotateY(' + px * 14 + 'deg) rotateX(' + -py * 12 + 'deg)';
+    h.style.opacity = live ? .3 : .12; h.style.transform = 'translate(' + px * -18 + '%,' + py * -10 + '%)';
+    g.style.opacity = live ? 1 : .55; g.style.transform = 'translate(' + px * 32 + '%,' + py * 32 + '%)';
+    if (c) c.style.transform = 'translate(' + px * 10 + 'px,' + py * 8 + 'px) rotateY(' + (-10 + px * 14) + 'deg) rotateX(' + (9 - py * 12) + 'deg) rotateZ(-3deg)';
+  }
+  pv.addEventListener('pointermove', function (e) {
+    if (!document.body.classList.contains('fx')) return;
+    var r = pv.getBoundingClientRect();
+    apply((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1, true, 'none');
+  });
+  pv.addEventListener('pointerleave', function () { apply(0, 0, false, 'transform .8s cubic-bezier(.2,1.4,.4,1), opacity .5s'); });
+}
+
+['mode', 'lv', 'fx'].forEach(function (id) { document.getElementById(id).addEventListener('change', render); });
+render();
+</script>
+</body>
+</html>

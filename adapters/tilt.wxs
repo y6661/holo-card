@@ -1,0 +1,39 @@
+// 小程序：海报的手指倾斜 + 闪光跟手（WXS 在渲染层直接改样式，不走 setData，不掉帧）。
+// 手指在海报上拖：海报跟着转（最多 14° / 12°），镭射层变亮、反光跟着手指挪；名片闪卡里那张小卡多一层视差，自己动。
+// 不 return false：左右滑照样能换下一张（滑的时候顺便歪一下，松手弹回）。不用陀螺仪（省电）。
+// 节点按序号找：#pvt<i> 倾斜层、#pvh<i> 镭射、#pvg<i> 反光、#pvc<i> 闪卡里的小卡。
+// 注意：WXS 不是完整 JS——没有 let/const、箭头函数，数字转换用 parseFloat。
+function clamp(v) { return v > 1 ? 1 : (v < -1 ? -1 : v); }
+
+function apply(ins, i, px, py, trans, live) {
+  var t = ins.selectComponent('#pvt' + i);
+  if (t) t.setStyle(trans + 'transform: perspective(1200px) rotateY(' + (px * 14) + 'deg) rotateX(' + (-py * 12) + 'deg);');
+  var h = ins.selectComponent('#pvh' + i);
+  if (h) h.setStyle(trans + 'opacity: ' + (live ? 0.3 : 0.12) + '; transform: translate(' + (px * -18) + '%, ' + (py * -10) + '%);');
+  var g = ins.selectComponent('#pvg' + i);
+  if (g) g.setStyle(trans + 'opacity: ' + (live ? 1 : 0.55) + '; transform: translate(' + (px * 32) + '%, ' + (py * 32) + '%);');
+  var c = ins.selectComponent('#pvc' + i);
+  if (c) c.setStyle(trans + 'transform: translate(' + (px * 10) + 'px, ' + (py * 8) + 'px) rotateY(' + (-10 + px * 14) + 'deg) rotateX(' + (9 - py * 12) + 'deg) rotateZ(-3deg);');
+}
+
+function start(e, ins) {
+  var t = e.touches && e.touches[0], ds = e.currentTarget.dataset;
+  if (!t || !parseFloat(ds.fx)) return;
+  var s = ins.getState();
+  s.x = t.pageX; s.y = t.pageY; s.i = ds.i; s.on = true;
+}
+
+function move(e, ins) {
+  var s = ins.getState(), t = e.touches && e.touches[0];
+  if (!s.on || !t) return;
+  apply(ins, s.i, clamp((t.pageX - s.x) / 140), clamp((t.pageY - s.y) / 180), 'transition: none;', true);
+}
+
+function end(e, ins) {
+  var s = ins.getState();
+  if (!s.on) return;
+  s.on = false;
+  apply(ins, s.i, 0, 0, 'transition: transform .8s cubic-bezier(.2,1.4,.4,1), opacity .5s;', false);
+}
+
+module.exports = { start: start, move: move, end: end };

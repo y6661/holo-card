@@ -1,0 +1,36 @@
+/* 闪卡动效（浏览器版）：镭射、细闪、跟手反光、名片闪卡里小卡的视差浮动。小程序把 px/rpx 换一下即可（见 README）。 */
+.pv { position: relative; width: 100%; aspect-ratio: 3 / 4; perspective: 1200px; }
+.fx .pv .pv-tilt { animation: pv-sway 6.5s ease-in-out infinite; }
+.fx .pv:hover .pv-tilt { animation: none; }
+@keyframes pv-sway { 0%, 100% { transform: perspective(1200px) rotateY(-5deg) rotateX(2deg); } 50% { transform: perspective(1200px) rotateY(5deg) rotateX(-2deg); } }
+.pv-tilt { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: 12px; overflow: hidden; background: #101512;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 24px 40px rgba(0,0,0,.5); }
+.pv-tilt > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* 名片闪卡：小卡位置 = posters.js 里的 30,63 / 240×138（占 300×400 的 10% / 15.75% / 80% / 34.5%） */
+.pv-cardbox { position: absolute; left: 10%; right: 10%; top: 15.75%; height: 34.5%; perspective: 900px; }
+.pv-cardfloat { position: absolute; inset: 0; transform-style: preserve-3d; }
+.fx .pv-cardfloat { animation: pv-float 5.2s ease-in-out infinite; }
+@keyframes pv-float { 0%, 100% { transform: translateY(0) rotateY(0deg) rotateZ(0deg); } 50% { transform: translateY(-5px) rotateY(-6deg) rotateZ(1.2deg); } }
+.pv-card { position: absolute; inset: 0; border-radius: 11px; overflow: hidden; transform: rotateY(-10deg) rotateX(9deg) rotateZ(-3deg); box-shadow: 0 15px 25px rgba(0,0,0,.6); }
+.pv-card canvas { width: 100%; height: 100%; display: block; }
+.pv-cardholo { position: absolute; inset: 0; mix-blend-mode: color-dodge; opacity: .3;
+  background: repeating-linear-gradient(115deg, #ff6ad5 0%, #c774e8 7%, #ad8cff 14%, #8fb8ff 21%, #94f0ff 28%, #a8ffc8 35%, #fff3a8 42%, #ff6ad5 49%); background-size: 260% 260%; }
+.fx .pv-cardholo { animation: pv-holo 6s linear infinite; }
+@keyframes pv-holo { to { background-position: 260% 0; } }
+.pv-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+body:not(.fx) .pv-fx, body:not(.fx) .pv-cardholo { display: none; }
+.pv-holo { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; opacity: .12; mix-blend-mode: color-dodge;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,106,213,.7) 40%, rgba(173,140,255,.7) 44%, rgba(148,240,255,.7) 48%, rgba(168,255,200,.7) 52%, rgba(255,243,168,.7) 56%, transparent 66%); }
+.fx .pv-holo { animation: pv-drift 7s ease-in-out infinite alternate; }
+@keyframes pv-drift { from { margin-left: -18%; } to { margin-left: 18%; } }
+.pv-glint { position: absolute; inset: 0; mix-blend-mode: overlay; opacity: .9;
+  background-image: radial-gradient(circle, #fff 0 .7px, transparent 1px), radial-gradient(circle, rgba(255,255,255,.8) 0 .5px, transparent .7px), radial-gradient(circle, rgba(255,240,200,.9) 0 .6px, transparent .9px);
+  background-size: 20px 22px, 13px 14.5px, 31px 26.5px; background-position: 0 0, 5.5px 9px, 13.5px 2.5px; }
+.fx .pv-glint { animation: pv-twinkle 1.6s steps(2) infinite; }
+@keyframes pv-twinkle { 50% { background-position: 2.5px 1.5px, 7px 7.5px, 12px 5px; opacity: .55; } }
+.pv-glare { position: absolute; left: -40%; top: -40%; width: 180%; height: 180%; opacity: .55; mix-blend-mode: overlay;
+  background: radial-gradient(circle at 40% 32%, rgba(255,255,255,.38) 0%, rgba(255,255,255,.08) 16%, transparent 32%); }
+/* 浅色底（通行证、手账）上 color-dodge 会发白，改正片叠底 */
+.pv-pass .pv-holo, .pv-journal .pv-holo { mix-blend-mode: multiply; }
+.pv-pass .pv-glint, .pv-journal .pv-glint { mix-blend-mode: normal; opacity: .45; }
+.pv-pass .pv-glare, .pv-journal .pv-glare { mix-blend-mode: soft-light; }
