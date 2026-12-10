@@ -1,10 +1,10 @@
 {
-  "name": "trailcard",
+  "name": "holo-card",
   "version": "0.1.0",
-  "description": "徒步名片分享图：8 种卡面，纯 Canvas 2D，浏览器和微信小程序通用",
-  "main": "src/index.js",
-  "files": ["src", "dist", "adapters"],
-  "scripts": { "build": "node build.js", "test": "node test/data.test.js" },
-  "keywords": ["canvas", "poster", "hiking", "share-card", "miniprogram"],
+  "description": "闪卡效果：给任意卡面加上跟手倾斜、镭射闪光、细闪和反光。零依赖，浏览器与微信小程序通用",
+  "main": "holo-card.js",
+  "style": "holo-card.css",
+  "files": ["holo-card.js", "holo-card.css", "miniprogram"],
+  "keywords": ["holographic", "holo", "card", "tilt", "foil", "shine", "css", "wechat-miniprogram"],
   "license": "MIT"
 }

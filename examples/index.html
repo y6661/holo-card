@@ -3,110 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trailcard 示例：8 种山野名片</title>
-<link rel="stylesheet" href="fx.css">
+<title>holo-card 示例</title>
+<link rel="stylesheet" href="../holo-card.css">
 <style>
-  body { margin: 0; background: #0B0F0D; color: #ECF3EE; font: 14px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif; }
-  header { padding: 24px 28px 8px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
-  h1 { font-size: 20px; margin: 0 12px 0 0; }
-  label { opacity: .8; }
-  select, button { background: #17201B; color: #ECF3EE; border: 1px solid #2A3830; border-radius: 8px; padding: 6px 10px; font: inherit; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 36px 28px; padding: 24px 28px 48px; }
-  .cell p { margin: 12px 0 0; text-align: center; opacity: .75; }
-  .cell a { color: #C8F560; margin-left: 8px; font-size: 12px; }
+  body { margin: 0; background: radial-gradient(circle at 50% 0, #1d2430, #0b0d12 70%); color: #e8ecf2; min-height: 100vh;
+    font: 14px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { padding: 24px 28px 4px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  h1 { font-size: 20px; margin: 0 8px 0 0; letter-spacing: .5px; }
+  select { background: #1a1f28; color: inherit; border: 1px solid #2d3542; border-radius: 8px; padding: 6px 10px; font: inherit; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 40px 32px; padding: 28px; }
+  .cell p { margin: 14px 0 0; text-align: center; opacity: .65; font-size: 13px; }
+  .card { width: 100%; aspect-ratio: 5 / 7; }
+  /* DOM 卡面 */
+  .member { position: absolute; inset: 0; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(135deg, #f4f6f5, #c9d1cd 28%, #eef1ef 48%, #aeb8b3 72%, #dce2df); color: #1e2a24; }
+  .member .k { font: 600 11px/1 Menlo, monospace; letter-spacing: 3px; opacity: .7; }
+  .member .big { font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; }
+  .member .chip { width: 46px; height: 34px; border-radius: 7px; background: linear-gradient(135deg, #d9b25a, #f7e3a6 45%, #c9952e); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .member .row { display: flex; justify-content: space-between; align-items: end; font: 500 12px/1.3 Menlo, monospace; letter-spacing: 1.5px; }
+  /* 卡里套卡 */
+  .stage { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, #2a3140, #0d1016 75%); }
+  .stage .beam { position: absolute; left: 15%; right: 15%; top: -10%; height: 70%; background: linear-gradient(90deg, transparent, rgba(200,220,255,.1), transparent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .mini { position: absolute; left: 12%; right: 12%; top: 22%; aspect-ratio: 1.7; border-radius: 12px; overflow: hidden;
+    background: linear-gradient(135deg, #1b2a4e, #2e4a8a 35%, #5b6cff 60%, #23305c); box-shadow: 0 18px 30px rgba(0,0,0,.6); transform: rotateY(-10deg) rotateX(9deg) rotateZ(-3deg); }
+  .mini b { position: absolute; left: 16px; bottom: 14px; font-size: 20px; color: #fff; letter-spacing: 1px; }
+  .mini i { position: absolute; left: 16px; top: 14px; font: 600 10px Menlo, monospace; letter-spacing: 2px; color: rgba(255,255,255,.7); font-style: normal; }
+  .stage .cap { position: absolute; left: 20px; right: 20px; bottom: 22px; font-size: 13px; opacity: .7; }
+  .stage .cap strong { display: block; font-size: 22px; opacity: 1; color: #fff; margin-bottom: 4px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Trailcard</h1>
-  <label>数据 <select id="mode"><option value="full">有记录的用户</option><option value="zero">新用户</option></select></label>
-  <label>卡面 <select id="lv"><option value="2">Lv.2 深林</option><option value="5">Lv.5 磨砂银</option><option value="7" selected>Lv.7 钛蓝</option><option value="9">Lv.9 鎏金</option></select></label>
-  <label><input type="checkbox" id="fx" checked> 闪光动效</label>
+  <h1>holo-card</h1>
+  <label>闪光预设 <select id="preset"><option value="auto">各用各的</option><option>rainbow</option><option>silver</option><option>gold</option><option>soft</option></select></label>
+  <span style="opacity:.55">鼠标 / 手指在卡上移动试试</span>
 </header>
-<div class="grid" id="grid"></div>
+<div class="grid">
+  <div class="cell"><div class="card" id="c1"><img id="art" alt=""></div><p>图片卡面 · rainbow</p></div>
+  <div class="cell"><div class="card" id="c2"><canvas id="cv" width="500" height="700"></canvas></div><p>Canvas 卡面 · gold</p></div>
+  <div class="cell"><div class="card" id="c3">
+    <div class="member"><div class="k">MEMBER CARD</div><div><div class="chip"></div></div>
+      <div><div class="big">Holo<br>Member</div><div class="row" style="margin-top:14px"><span>NO. 0042</span><span>2026</span></div></div></div>
+  </div><p>DOM 卡面 · silver + light</p></div>
+  <div class="cell"><div class="card" id="c4">
+    <div class="stage"><div class="beam"></div>
+      <div class="mini" data-hc-depth="1"><i>CARD IN CARD</i><b>Parallax</b></div>
+      <div class="cap"><strong>卡里套卡</strong>内层加 data-hc-depth，会多转一点并带流动镭射</div></div>
+  </div><p>视差 · soft</p></div>
+</div>
 
-<script src="../dist/trailcard.js"></script>
-<script src="placeholders.js"></script>
-<script src="sample-data.js"></script>
+<script src="../holo-card.js"></script>
 <script>
-var grid = document.getElementById('grid');
+// 示例卡面全部由代码现画，不含第三方素材
+document.getElementById('art').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="700" viewBox="0 0 500 700">' +
+  '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1b3d"/><stop offset=".55" stop-color="#3b2a6b"/><stop offset="1" stop-color="#f08a6c"/></linearGradient>' +
+  '<radialGradient id="m" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs>' +
+  '<rect width="500" height="700" fill="url(#s)"/><circle cx="330" cy="230" r="120" fill="url(#m)" opacity=".5"/><circle cx="330" cy="230" r="46" fill="#fff6d8"/>' +
+  '<path d="M0 470 Q120 380 220 450 T500 420 V700 H0Z" fill="#2a1f4f" opacity=".85"/><path d="M0 560 Q150 470 290 540 T500 520 V700 H0Z" fill="#160f2e"/>' +
+  '<text x="36" y="80" font-family="Menlo, monospace" font-size="18" letter-spacing="6" fill="#fff" opacity=".75">NO.01 · DUSK</text></svg>');
 
-// 浏览器加载图片：失败的图不放进 imgs，画的时候自动跳过
-function loadImages(map) {
-  var keys = Object.keys(map);
-  return Promise.all(keys.map(function (k) {
-    return new Promise(function (ok) {
-      var im = new Image();
-      im.onload = function () { ok([k, im]); };
-      im.onerror = function () { ok([k, null]); };
-      im.src = map[k];
-    });
-  })).then(function (list) {
-    var imgs = {};
-    list.forEach(function (p) { if (p[1]) imgs[p[0]] = p[1]; });
-    return imgs;
-  });
-}
+(function drawCanvas() {
+  var c = document.getElementById('cv').getContext('2d'), W = 500, H = 700;
+  var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2a1d06'); g.addColorStop(.5, '#5a3d0c'); g.addColorStop(1, '#1a1204');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.translate(W / 2, 300); c.strokeStyle = '#f2d78c'; c.lineWidth = 2;
+  for (var i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.globalAlpha = .25 + (i % 3) * .2; c.beginPath(); c.ellipse(0, 70, 34, 110, 0, 0, Math.PI * 2); c.stroke(); }
+  c.globalAlpha = 1; c.beginPath(); c.arc(0, 0, 40, 0, Math.PI * 2); c.fillStyle = '#f7e3a6'; c.fill();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = '#f7e3a6'; c.font = 'bold 40px Georgia, serif'; c.textAlign = 'center'; c.fillText('SOLSTICE', W / 2, 560);
+  c.globalAlpha = .7; c.font = '16px Menlo, monospace'; c.fillText('LIMITED  ·  07 / 99', W / 2, 600);
+  c.globalAlpha = .5; c.strokeStyle = '#f2d78c'; c.strokeRect(22, 22, W - 44, H - 44);
+})();
 
-function canvasFor(style, d, imgs) {
-  var sz = Trailcard.size(style), s = Trailcard.SCALE, cv = document.createElement('canvas');
-  cv.width = Math.round(sz.w * s); cv.height = Math.round(sz.h * s);
-  Trailcard.draw(cv.getContext('2d'), style, d, imgs, s);
-  return cv;
-}
-
-function render() {
-  var d = Trailcard.build(sampleInput(document.getElementById('mode').value, +document.getElementById('lv').value));
-  document.body.classList.toggle('fx', document.getElementById('fx').checked);
-  loadImages(Trailcard.sources(d)).then(function (imgs) {
-    grid.innerHTML = '';
-    Trailcard.STYLES.forEach(function (st) {
-      var cell = document.createElement('div'); cell.className = 'cell';
-      var pv = document.createElement('div'); pv.className = 'pv pv-' + st.k;
-      var tilt = document.createElement('div'); tilt.className = 'pv-tilt';
-      if (st.k === 'flash') {
-        // 名片闪卡：底图 + 单独一张小卡（视差浮动）
-        tilt.appendChild(canvasFor('flashBg', d, imgs));
-        var box = document.createElement('div'); box.className = 'pv-cardbox';
-        box.innerHTML = '<div class="pv-cardfloat"><div class="pv-card"><div class="pv-cardholo"></div></div></div>';
-        box.querySelector('.pv-card').prepend(canvasFor('flashCard', d, imgs));
-        tilt.appendChild(box);
-      } else {
-        tilt.appendChild(canvasFor(st.k, d, imgs));
-      }
-      tilt.insertAdjacentHTML('beforeend', '<div class="pv-fx"><div class="pv-holo"></div><div class="pv-glint"></div><div class="pv-glare"></div></div>');
-      pv.appendChild(tilt);
-      cell.appendChild(pv);
-      var full = canvasFor(st.k, d, imgs);   // 下载用：合成好的静态大图 1080×1440
-      var p = document.createElement('p');
-      p.innerHTML = st.n + '<a download="' + st.k + '.png" href="' + full.toDataURL('image/png') + '">下载</a>';
-      cell.appendChild(p);
-      grid.appendChild(cell);
-      bindTilt(pv);
-    });
-  });
-}
-
-// 鼠标 / 手指倾斜，和小程序 adapters/tilt.wxs 同一套参数
-function bindTilt(pv) {
-  var t = pv.querySelector('.pv-tilt'), h = pv.querySelector('.pv-holo'), g = pv.querySelector('.pv-glare'), c = pv.querySelector('.pv-card');
-  function apply(px, py, live, trans) {
-    [t, h, g, c].forEach(function (n) { if (n) n.style.transition = trans; });
-    t.style.transform = 'perspective(1200px) rotateY(' + px * 14 + 'deg) rotateX(' + -py * 12 + 'deg)';
-    h.style.opacity = live ? .3 : .12; h.style.transform = 'translate(' + px * -18 + '%,' + py * -10 + '%)';
-    g.style.opacity = live ? 1 : .55; g.style.transform = 'translate(' + px * 32 + '%,' + py * 32 + '%)';
-    if (c) c.style.transform = 'translate(' + px * 10 + 'px,' + py * 8 + 'px) rotateY(' + (-10 + px * 14) + 'deg) rotateX(' + (9 - py * 12) + 'deg) rotateZ(-3deg)';
-  }
-  pv.addEventListener('pointermove', function (e) {
-    if (!document.body.classList.contains('fx')) return;
-    var r = pv.getBoundingClientRect();
-    apply((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1, true, 'none');
-  });
-  pv.addEventListener('pointerleave', function () { apply(0, 0, false, 'transform .8s cubic-bezier(.2,1.4,.4,1), opacity .5s'); });
-}
-
-['mode', 'lv', 'fx'].forEach(function (id) { document.getElementById(id).addEventListener('change', render); });
-render();
+var defaults = { c1: { preset: 'rainbow' }, c2: { preset: 'gold' }, c3: { preset: 'silver', light: true }, c4: { preset: 'soft' } };
+var cards = Object.keys(defaults).map(function (id) { return HoloCard.attach(document.getElementById(id), Object.assign({ radius: 16 }, defaults[id])); });
+document.getElementById('preset').addEventListener('change', function (e) {
+  var v = e.target.value;
+  cards.forEach(function (card, i) { card.set({ preset: v === 'auto' ? defaults['c' + (i + 1)].preset : v }); });
+});
 </script>
 </body>
 </html>

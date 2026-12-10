@@ -1,0 +1,29 @@
+// 手指倾斜 + 闪光跟手：在渲染层直接改样式，不走 setData。不 return false，外层 swiper 照样能滑。
+function clamp(v) { return v > 1 ? 1 : (v < -1 ? -1 : v); }
+function apply(ins, px, py, trans, live, ds) {
+  var my = parseFloat(ds.maxY) || 14, mx = parseFloat(ds.maxX) || 12;
+  var t = ins.selectComponent('.hc-tilt');
+  if (t) t.setStyle(trans + 'transform: perspective(1200px) rotateY(' + (px * my) + 'deg) rotateX(' + (-py * mx) + 'deg);' + (live ? 'animation: none;' : ''));
+  var h = ins.selectComponent('.hc-holo');
+  if (h) h.setStyle(trans + (live ? 'opacity: var(--hc-holo-live);' : '') + 'transform: translate(' + (px * -18) + '%, ' + (py * -10) + '%);');
+  var g = ins.selectComponent('.hc-glare');
+  if (g) g.setStyle(trans + 'opacity: ' + (live ? 1 : 0.55) + '; transform: translate(' + (px * 32) + '%, ' + (py * 32) + '%);');
+}
+function start(e, ins) {
+  var t = e.touches && e.touches[0];
+  if (!t) return;
+  var s = ins.getState();
+  s.x = t.pageX; s.y = t.pageY; s.on = true; s.ds = e.currentTarget.dataset;
+}
+function move(e, ins) {
+  var s = ins.getState(), t = e.touches && e.touches[0];
+  if (!s.on || !t) return;
+  apply(ins, clamp((t.pageX - s.x) / 140), clamp((t.pageY - s.y) / 180), 'transition: none;', true, s.ds);
+}
+function end(e, ins) {
+  var s = ins.getState();
+  if (!s.on) return;
+  s.on = false;
+  apply(ins, 0, 0, 'transition: transform .8s cubic-bezier(.2,1.4,.4,1), opacity .5s;', false, s.ds);
+}
+module.exports = { start: start, move: move, end: end };

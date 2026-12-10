@@ -1,0 +1,73 @@
+/*! holo-card | MIT | 闪卡效果：跟手倾斜 + 镭射 + 细闪 + 反光 + 待机轻摆 */
+.hc {
+  --hc-radius: 14px;
+  --hc-holo: linear-gradient(115deg, transparent 30%, rgba(255,106,213,.7) 40%, rgba(173,140,255,.7) 44%, rgba(148,240,255,.7) 48%, rgba(168,255,200,.7) 52%, rgba(255,243,168,.7) 56%, transparent 66%);
+  --hc-holo-blend: color-dodge;
+  --hc-holo-rest: .12;
+  --hc-holo-live: .32;
+  --hc-glint-blend: overlay;
+  --hc-glint-opacity: .9;
+  --hc-glare-blend: overlay;
+  --hc-sheen: repeating-linear-gradient(115deg, #ff6ad5 0%, #c774e8 7%, #ad8cff 14%, #8fb8ff 21%, #94f0ff 28%, #a8ffc8 35%, #fff3a8 42%, #ff6ad5 49%);
+  position: relative;
+  perspective: 1200px;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 预设：银箔 / 金箔 / 柔光（默认是镭射彩虹） */
+.hc--silver {
+  --hc-holo: linear-gradient(115deg, transparent 28%, rgba(255,255,255,.75) 42%, rgba(200,210,220,.6) 48%, rgba(255,255,255,.8) 54%, transparent 68%);
+  --hc-holo-blend: overlay;
+  --hc-holo-rest: .25; --hc-holo-live: .6;
+  --hc-sheen: repeating-linear-gradient(115deg, #f5f7f8 0%, #aeb8b3 8%, #ffffff 16%, #c9d1cd 24%, #f5f7f8 32%);
+}
+.hc--gold {
+  --hc-holo: linear-gradient(115deg, transparent 30%, rgba(255,214,120,.75) 42%, rgba(255,246,200,.8) 48%, rgba(214,150,40,.7) 54%, transparent 68%);
+  --hc-holo-blend: color-dodge;
+  --hc-holo-rest: .16; --hc-holo-live: .42;
+  --hc-sheen: repeating-linear-gradient(115deg, #8a5e18 0%, #f7e3a6 9%, #c9952e 18%, #f2d78c 27%, #8a5e18 36%);
+}
+.hc--soft {
+  --hc-holo: linear-gradient(115deg, transparent 30%, rgba(255,200,230,.55) 44%, rgba(200,230,255,.55) 52%, transparent 66%);
+  --hc-holo-blend: screen;
+  --hc-holo-rest: .08; --hc-holo-live: .2;
+  --hc-glint-opacity: .4;
+}
+/* 浅色卡面：color-dodge 会发白，改正片叠底 / 柔光 */
+.hc--light { --hc-holo-blend: multiply; --hc-glint-blend: normal; --hc-glint-opacity: .45; --hc-glare-blend: soft-light; }
+
+.hc-tilt {
+  position: absolute; inset: 0; transform-style: preserve-3d; border-radius: var(--hc-radius); overflow: hidden;
+  transform: perspective(1200px) rotateY(0deg) rotateX(0deg);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 24px 40px rgba(0,0,0,.45);
+}
+.hc--idle .hc-tilt { animation: hc-sway 6.5s ease-in-out infinite; }
+.hc--idle.hc--live .hc-tilt { animation: none; }
+@keyframes hc-sway { 0%, 100% { transform: perspective(1200px) rotateY(-5deg) rotateX(2deg); } 50% { transform: perspective(1200px) rotateY(5deg) rotateX(-2deg); } }
+.hc-content { position: absolute; inset: 0; }
+.hc-content > img, .hc-content > canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+.hc-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.hc-holo { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; background: var(--hc-holo);
+  mix-blend-mode: var(--hc-holo-blend); opacity: var(--hc-holo-rest); transition: opacity .5s; }
+.hc--live .hc-holo { opacity: var(--hc-holo-live); }
+.hc--idle .hc-holo { animation: hc-drift 7s ease-in-out infinite alternate; }
+@keyframes hc-drift { from { margin-left: -18%; } to { margin-left: 18%; } }
+.hc-glint { position: absolute; inset: 0; mix-blend-mode: var(--hc-glint-blend); opacity: var(--hc-glint-opacity);
+  background-image: radial-gradient(circle, #fff 0 .7px, transparent 1px), radial-gradient(circle, rgba(255,255,255,.8) 0 .5px, transparent .7px), radial-gradient(circle, rgba(255,240,200,.9) 0 .6px, transparent .9px);
+  background-size: 20px 22px, 13px 14.5px, 31px 26.5px; background-position: 0 0, 5.5px 9px, 13.5px 2.5px; }
+.hc--idle .hc-glint { animation: hc-twinkle 1.6s steps(2) infinite; }
+@keyframes hc-twinkle { 50% { background-position: 2.5px 1.5px, 7px 7.5px, 12px 5px; opacity: calc(var(--hc-glint-opacity) * .6); } }
+.hc-glare { position: absolute; left: -40%; top: -40%; width: 180%; height: 180%; opacity: .55; mix-blend-mode: var(--hc-glare-blend);
+  background: radial-gradient(circle at 40% 32%, rgba(255,255,255,.4) 0%, rgba(255,255,255,.08) 16%, transparent 32%); transition: opacity .5s; }
+.hc--live .hc-glare { opacity: 1; }
+
+/* 卡里套卡：给内部任意元素加 data-hc-depth，它会多转一点、自己浮动，并带一层流动镭射 */
+[data-hc-depth] { transform-style: preserve-3d; will-change: transform; }
+.hc-sheen { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; mix-blend-mode: color-dodge; opacity: .3;
+  background: var(--hc-sheen); background-size: 260% 260%; }
+.hc--idle .hc-sheen { animation: hc-sheen 6s linear infinite; }
+@keyframes hc-sheen { to { background-position: 260% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hc--idle .hc-tilt, .hc--idle .hc-holo, .hc--idle .hc-glint, .hc--idle .hc-sheen { animation: none; }
+}

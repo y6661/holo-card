@@ -1,0 +1,13 @@
+<wxs module="tilt" src="./tilt.wxs"></wxs>
+<view class="hc hc--{{preset}} {{light ? 'hc--light' : ''}} {{idle ? 'hc--idle' : ''}}" style="--hc-radius: {{radius}};"
+  data-max-y="{{maxTilt[0]}}" data-max-x="{{maxTilt[1]}}"
+  bindtouchstart="{{tilt.start}}" bindtouchmove="{{tilt.move}}" bindtouchend="{{tilt.end}}" bindtouchcancel="{{tilt.end}}">
+  <view class="hc-tilt">
+    <view class="hc-content"><slot></slot></view>
+    <view class="hc-fx">
+      <view class="hc-holo"></view>
+      <view class="hc-glint"></view>
+      <view class="hc-glare"></view>
+    </view>
+  </view>
+</view>
