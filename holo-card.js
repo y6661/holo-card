@@ -52,11 +52,21 @@
         d.style.transform = 'translate(' + px * 10 * k + 'px,' + py * 8 * k + 'px) rotateY(' + px * 14 * k + 'deg) rotateX(' + -py * 12 * k + 'deg) ' + d.__hcBase;
       });
     }
-    function point(e) {
-      var r = el.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
-      apply(clamp((t.clientX - r.left) / r.width * 2 - 1), clamp((t.clientY - r.top) / r.height * 2 - 1), true, 'none');
+    // pointermove 一帧可能触发多次：只记下最后的位置，下一帧再画（rAF 节流）
+    var raf = 0, lastX = 0, lastY = 0;
+    function frame() {
+      raf = 0;
+      var r = el.getBoundingClientRect();
+      apply(clamp((lastX - r.left) / r.width * 2 - 1), clamp((lastY - r.top) / r.height * 2 - 1), true, 'none');
     }
-    function leave() { apply(0, 0, false, 'transform .8s cubic-bezier(.2,1.4,.4,1), opacity .5s'); }
+    function point(e) {
+      lastX = e.clientX; lastY = e.clientY;
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    function leave() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      apply(0, 0, false, 'transform .8s cubic-bezier(.2,1.4,.4,1), opacity .5s');
+    }
     el.addEventListener('pointermove', point);
     el.addEventListener('pointerleave', leave);
     el.addEventListener('pointercancel', leave);
@@ -70,7 +80,10 @@
         el.removeEventListener('pointermove', point); el.removeEventListener('pointerleave', leave); el.removeEventListener('pointercancel', leave);
         while (content.firstChild) el.appendChild(content.firstChild);
         el.removeChild(tilt);
-        el.className = el.className.replace(/\bhc(--\w+)?\b/g, '').trim();
+        if (raf) cancelAnimationFrame(raf);
+        // 只删本库加的 class（hc、hc--xxx），不碰使用者自己的 class（比如 hc-foo、my-hc）
+        Array.prototype.slice.call(el.classList).forEach(function (c) { if (c === 'hc' || c.indexOf('hc--') === 0) el.classList.remove(c); });
+        depths.forEach(function (d) { var s = d.querySelector('.hc-sheen'); if (s && s.parentNode === d) d.removeChild(s); d.style.transform = ''; d.style.transition = ''; });
       }
     };
   }
