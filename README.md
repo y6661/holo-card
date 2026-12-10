@@ -3,7 +3,7 @@
 给任意卡面套上「闪卡」效果：跟手倾斜、镭射彩虹、细闪点、跟手反光、待机轻摆，还能做卡里套卡的视差。
 零依赖，一个 JS + 一个 CSS；另附微信小程序组件。
 
-**在线体验**：<https://y6661.github.io/trailcard-miniprogram/examples/>
+**在线体验**：<https://y6661.github.io/holo-card/examples/>
 
 ![holo-card 动态效果](docs/demo.gif)
 
