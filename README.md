@@ -4,6 +4,10 @@
 
 ## 预览
 
+**在线体验**：<https://y6661.github.io/trailcard-miniprogram/examples/>（鼠标移到卡上会倾斜反光，可切换卡面、下载大图）
+
+![动态效果：倾斜 + 镭射闪光](docs/demo.gif)
+
 **有记录的用户**（Lv.7 钛蓝卡面）
 
 ![8 种卡面：有记录的用户](docs/preview.jpg)
